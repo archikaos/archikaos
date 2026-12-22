@@ -1,0 +1,46 @@
+/* Archikaos components. Every color, size and radius comes from tokens.css. */
+.ak-mark{display:block;height:var(--ak-mark-h,72px);width:auto}
+.ak-mark .lit{fill:var(--mark-lit)}
+.ak-mark .shade{fill:var(--mark-shade)}
+/* the wordmark is drawn, never typed: inline the SVG and let the theme color it */
+.ak-wordmark{display:block;height:var(--ak-wordmark-h,40px);width:auto;fill-rule:evenodd}
+.ak-wordmark .archi{fill:var(--ink)}
+.ak-wordmark .kaos{fill:var(--kaos)}
+
+/* the display face has wide word spaces: tighten them wherever it sets a line */
+.title,.heading,.stamp,.slide-title,.slide-line,.ak-lit,.ak-slide h2{word-spacing:-.14em}
+
+/* lit word: one word in the accent, the rest waiting */
+.ak-lit{font-family:var(--font-display);font-weight:700;letter-spacing:-.005em;line-height:1.12;color:var(--faint);margin:0}
+.ak-lit b{white-space:nowrap;font-weight:700;font-style:italic;color:var(--accent)}
+
+/* strike: the cliche crossed out, the better word beside it */
+.ak-strike{position:relative;display:inline-block;color:var(--faint);text-decoration:none}
+.ak-strike::after{content:"";position:absolute;left:-2%;right:-2%;top:54%;height:.07em;background:var(--accent);border-radius:3px;transform:rotate(-1.5deg)}
+
+/* margin: a mono aside in its own column */
+.ak-margin{background:var(--margin-fill);color:var(--margin-ink);font-family:var(--font-mono);font-size:14px;line-height:1.6;padding:var(--space-5) var(--space-4)}
+.ak-margin p{margin:0;white-space:pre-line}
+
+.ak-btn{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 var(--space-5);border:1px solid var(--accent);border-radius:var(--radius-pill);background:var(--accent);color:var(--on-accent);font-family:var(--font-ui);font-size:14px;font-weight:600;text-decoration:none;cursor:pointer;transition:background .25s,border-color .25s,color .25s}
+.ak-btn:hover{background:var(--accent-strong);border-color:var(--accent-strong)}
+.ak-btn.ghost{background:none;color:var(--accent)}
+.ak-btn.ghost:hover{background:var(--accent-wash);border-color:var(--accent-strong);color:var(--accent-strong)}
+.ak-btn:focus-visible,.ak-field input:focus-visible,.ak-field textarea:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+
+.ak-field{display:block;font-family:var(--font-ui);color:var(--dim);font-size:13px;font-weight:600}
+.ak-field input,.ak-field textarea{display:block;width:100%;box-sizing:border-box;margin-top:var(--space-2);padding:13px 14px;min-height:48px;border:1px solid var(--edge);border-radius:var(--radius-md);background:var(--card);color:var(--ink);font:400 16px/1.5 var(--font-ui)}
+.ak-field input::placeholder{color:var(--faint);opacity:1}
+
+/* slide: a 1920 x 1080 stage; set --u to 1px at full size, smaller to scale down */
+.ak-slide{--u:1px;position:relative;width:calc(1920*var(--u));height:calc(1080*var(--u));background:var(--ground);color:var(--ink);overflow:hidden}
+.ak-slide .stage{position:absolute;left:0;top:0;width:calc(1456*var(--u));height:100%;box-sizing:border-box;padding:calc(120*var(--u)) calc(140*var(--u)) calc(150*var(--u));display:flex;flex-direction:column;justify-content:center;gap:calc(40*var(--u))}
+.ak-slide .ak-margin{position:absolute;right:0;top:0;width:calc(464*var(--u));height:100%;box-sizing:border-box;padding:calc(60*var(--u)) calc(44*var(--u));font-size:calc(28*var(--u));line-height:1.45;display:flex;flex-direction:column;justify-content:center}
+.ak-slide .ak-mark{position:absolute;left:calc(39*var(--u));bottom:calc(35*var(--u));height:calc(83*var(--u))}
+.ak-slide .tick{position:absolute;left:calc(20*var(--u));top:calc(54*var(--u));width:calc(36*var(--u));height:calc(36*var(--u));border:solid var(--mark-shade);border-width:0 calc(2*var(--u)) calc(2*var(--u)) 0}
+.ak-slide h2{font-family:var(--font-display);font-weight:700;font-size:calc(132*var(--u));line-height:1.02;letter-spacing:-.01em;margin:0;color:var(--ink);text-wrap:balance}
+.ak-slide .ak-lit{font-size:calc(88*var(--u))}
+.ak-slide li,.ak-slide .sbody{font-family:var(--font-ui);font-size:calc(48*var(--u));line-height:1.35;color:var(--body)}
+.ak-slide ol{margin:0;padding-left:1.3em}
+.ak-slide ol li::marker{color:var(--accent);font-weight:600}
+[data-theme="day"] .ak-slide .ak-margin,.ak-slide[data-theme="day"] .ak-margin{border-left:calc(3*var(--u)) solid var(--accent)}

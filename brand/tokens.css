@@ -1,0 +1,82 @@
+/* Archikaos Brand Standard — generated from tokens.json */
+:root, [data-theme="day"] {
+  --ground: #f7f3ea;
+  --ground-lift: #fdfbf6;
+  --card: #ffffff;
+  --ink: #23262b;
+  --body: #33363b;
+  --dim: #655f55;
+  --faint: #716a5e;
+  --trace: #958d7f;
+  --edge: #8a8275;
+  --line: rgba(35,38,43,.13);
+  --line-soft: rgba(35,38,43,.07);
+  --accent: #2f6d63;
+  --accent-strong: #24564e;
+  --accent-wash: rgba(47,109,99,.08);
+  --on-accent: #ffffff;
+  --kaos: #2f6d63;
+  --mark-lit: #2f6d63;
+  --mark-shade: #76725f;
+  --margin-fill: #ffffff;
+  --margin-ink: #23262b;
+  --shadow-card: 0 10px 30px rgba(35,38,43,.06);
+  --shadow-margin: 0 18px 44px rgba(35,38,43,.09);
+  --shadow-dialog: 0 30px 80px rgba(20,18,15,.4);
+}
+[data-theme="night"] {
+  --ground: #2b2822;
+  --ground-lift: #35312a;
+  --card: #3b372f;
+  --ink: #f7f3ea;
+  --body: #e4decf;
+  --dim: #b8b1a3;
+  --faint: #ada695;
+  --trace: #76725f;
+  --edge: #968f7e;
+  --line: rgba(247,243,234,.18);
+  --line-soft: rgba(247,243,234,.09);
+  --accent: #e6db74;
+  --accent-strong: #f1e99f;
+  --accent-wash: rgba(230,219,116,.1);
+  --on-accent: #23262b;
+  --kaos: #7fc2b5;
+  --mark-lit: #e6db74;
+  --mark-shade: #76725f;
+  --margin-fill: #e6db74;
+  --margin-ink: #23262b;
+}
+:root {
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 14px;
+  --space-4: 20px;
+  --space-5: 28px;
+  --space-6: 36px;
+  --space-7: 56px;
+  --space-8: 96px;
+  --grid-cell: 60px;
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --radius-xl: 18px;
+  --radius-pill: 99px;
+  --font-display: 'GFS Neohellenic', 'Gill Sans', 'Trebuchet MS', sans-serif;
+  --font-reading: Newsreader, Georgia, 'Times New Roman', serif;
+  --font-ui: Archivo, system-ui, 'Segoe UI', Arial, sans-serif;
+  --font-mono: 'JetBrains Mono', Consolas, Menlo, monospace;
+}
+.title { font-family: var(--font-display); font-size: 44px; line-height: 1.12; font-weight: 700; letter-spacing: -0.005em; font-style: normal; }
+.heading { font-family: var(--font-display); font-size: 25px; line-height: 1.2; font-weight: 700; letter-spacing: 0; font-style: normal; }
+.lede { font-family: var(--font-ui); font-size: 18px; line-height: 1.55; font-weight: 400; letter-spacing: 0; font-style: normal; }
+.body { font-family: var(--font-ui); font-size: 16px; line-height: 1.65; font-weight: 400; letter-spacing: 0; font-style: normal; }
+.action { font-family: var(--font-ui); font-size: 14px; line-height: 1.4; font-weight: 600; letter-spacing: 0; font-style: normal; }
+.note { font-family: var(--font-ui); font-size: 13px; line-height: 1.6; font-weight: 400; letter-spacing: 0; font-style: normal; }
+.label { font-family: var(--font-mono); font-size: 12px; line-height: 1.5; font-weight: 500; letter-spacing: 0.14em; font-style: normal; }
+.essay { font-family: var(--font-reading); font-size: 19px; line-height: 1.72; font-weight: 400; letter-spacing: 0; font-style: normal; }
+.whisper { font-family: var(--font-reading); font-size: 17px; line-height: 1.5; font-weight: 400; letter-spacing: 0; font-style: italic; }
+.stamp { font-family: var(--font-display); font-size: 40px; line-height: 1.05; font-weight: 700; letter-spacing: 0; font-style: italic; }
+.slide-title { font-family: var(--font-display); font-size: 132px; line-height: 1.02; font-weight: 700; letter-spacing: -0.01em; font-style: normal; }
+.slide-line { font-family: var(--font-display); font-size: 88px; line-height: 1.12; font-weight: 700; letter-spacing: -0.005em; font-style: normal; }
+.slide-body { font-family: var(--font-ui); font-size: 48px; line-height: 1.35; font-weight: 400; letter-spacing: 0; font-style: normal; }
+.slide-note { font-family: var(--font-mono); font-size: 28px; line-height: 1.45; font-weight: 400; letter-spacing: 0; font-style: normal; }
