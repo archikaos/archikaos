@@ -1,6 +1,7 @@
 /* essay reader stylesheet. The focused reading card, used two ways:
-   1) standalone essay pages (/essays/<slug>/): dark ground, floating card, fixed close
-   2) the homepage overlay: the same card fetched into a .modal scrim over the page
+   1) standalone essay pages (/essays/<slug>/): a day card on a night ground. <html data-theme="night">
+      and <main class="reader-card" data-theme="day">, so the chrome reads night and the card reads day
+   2) the homepage overlay: the same card (it keeps its data-theme="day") fetched into a .modal scrim
    source of truth for the essay devices (crescendo, tenseline, seriesword, qstack).
    colors, fonts and radii come from brand/tokens.css (the source of truth). */
 
@@ -23,7 +24,10 @@
   --accent-strong:#24564e;
   --accent-wash:rgba(47,109,99,.08);
   --on-accent:#ffffff;
+  --kaos:#2f6d63;
   --shadow-dialog:0 30px 80px rgba(20,18,15,.4);
+  --radius-md:12px;
+  --radius-lg:16px;
   --radius-xl:18px;
   --radius-pill:99px;
   --font-display:'GFS Neohellenic','Gill Sans','Trebuchet MS',sans-serif;
@@ -36,6 +40,16 @@
   --accent-ink:var(--accent-strong);
 }
 
+/* day mirror for the fixed chrome. Below 640px the card goes full-bleed, so the brand, the close pill
+   and the progress bar float over the day card and flip to these. values copy the day block of
+   brand/tokens.css (the source of truth). change a value there first, then here */
+:where(:root){
+  --day-ground:#f7f3ea;
+  --day-ink:#23262b;
+  --day-edge:#8a8275;
+  --day-kaos:#2f6d63;
+}
+
 /* knobs: essay chrome and devices (tune these, the rules below read them)
    --label-ls          letter-spacing of every mono label (meta, your turn, tags, spec, tense labels)
    --cres-c2-overlap   how far echo 2 tucks up under the full-voice line, in the full voice's em so the
@@ -43,8 +57,18 @@
    --cres-c3-overlap   how far echo 3 tucks up under echo 2
    --tense-inset       station inset of the tenseline words AND their labels (one knob so they stay aligned)
    --tense-band-h      height of the Minard flow band at its fullest (the "are" station)
-   --tense-ghost-fade  opacity of the ghost tenses. 1 keeps them at 4.5:1. lower fades them past the floor */
+   --tense-ghost-fade  opacity of the ghost tenses. 1 keeps them at 4.5:1. lower fades them past the floor
+   --m-brand-h         height of the wordmark in the corner (14px is about 114px wide, the floor is 96px)
+   --m-prog-h          thickness of the reading progress bar
+   --m-prog-color      progress bar color, set on .m-prog itself (default var(--kaos): the teal tint by
+                       night, about 7:1 on the night ground, and teal by day). keeps the essay one-accent
+   --m-ring            focus ring color of the night chrome, set on .m-brand and .m-close (default var(--kaos)
+                       so lamp yellow never lands on the essay ground. the card's rings use --accent)
+   --reader-scrim      strength of the homepage overlay's night scrim (#reader[data-theme="night"]) */
 :root{
+  --m-brand-h:14px;
+  --m-prog-h:3px;
+  --reader-scrim:92%;
   --label-ls:.14em;
   --cres-c2-overlap:-.2em;
   --cres-c3-overlap:-.16em;
@@ -56,7 +80,7 @@
 /* ---------- standalone essay page ground ---------- */
 body.essay-body{
   box-sizing:border-box;margin:0;padding:0;
-  background:#2b2822;color:var(--body);
+  background:var(--ground);color:var(--body);
   font-family:var(--font-ui);line-height:1.6;
   -webkit-font-smoothing:antialiased;
 }
@@ -68,19 +92,36 @@ body.essay-body ::selection{background:var(--accent);color:var(--on-accent)}
 /* ---------- overlay scrim (homepage) ---------- */
 .modal{position:fixed;inset:0;z-index:60;display:none;overflow-y:auto;background:rgba(38,35,30,.6);backdrop-filter:blur(6px)}
 .modal.open{display:block}
+/* the reader's scrim is the night ground itself. it applies once index.html marks #reader
+   data-theme="night". #getmodal keeps the lighter scrim above. knob: --reader-scrim */
+#reader[data-theme="night"]{background:color-mix(in srgb,var(--ground) var(--reader-scrim),transparent)}
 body.locked{overflow:hidden}
 /* the overlay's fixed chrome (siblings of .modal, shown only while it is open) */
 .m-prog.ovl,.m-close.ovl{display:none}
 body.reading .m-prog.ovl{display:block}
 body.reading .m-close.ovl{display:inline-flex}
 
-/* ---------- fixed chrome: progress, brand, close ---------- */
-.m-prog{position:fixed;top:0;left:0;height:3px;width:0;background:var(--accent);z-index:64}
-.m-brand{position:fixed;top:20px;left:20px;z-index:65;font-family:var(--font-display);font-weight:700;font-size:1.05rem;letter-spacing:-.01em;color:#f3efe7;text-transform:uppercase;text-decoration:none}
-.m-brand span{color:#7fc2b5}
-.m-close{position:fixed;top:16px;right:16px;z-index:65;font-size:14px;font-weight:600;font-family:var(--font-ui);
-  color:var(--ink);border:1px solid var(--line);background:rgba(255,255,255,.95);border-radius:var(--radius-pill);padding:11px 20px;min-height:44px;cursor:pointer;transition:.25s;text-decoration:none;display:inline-flex;align-items:center}
-.m-close:hover{color:var(--accent);border-color:var(--accent)}
+/* ---------- fixed chrome: progress, brand, close ----------
+   the chrome sits on the night ground, so it reads the night tokens it inherits (standalone pages) or
+   gets from data-theme="night" on the element (the homepage overlay). each piece is backed by --ground
+   so it stays legible where it overlaps the card at narrow desktop widths.
+   knobs: --m-brand-h, --m-prog-h, --m-prog-color, --m-ring (top of this file) */
+.m-prog{--m-prog-color:var(--kaos);position:fixed;top:0;left:0;height:var(--m-prog-h);width:0;background:var(--m-prog-color);z-index:64}
+/* the wordmark is the SVG from brand/logo, never typed. padding holds one H-width of clear space
+   and makes the link a 44px target */
+.m-brand{--m-ring:var(--kaos);position:fixed;top:16px;left:16px;z-index:65;display:block;
+  padding:calc((44px - var(--m-brand-h)) / 2) 12px;background:var(--ground);border-radius:var(--radius-pill);text-decoration:none}
+.m-brand .ak-wordmark{--ak-wordmark-h:var(--m-brand-h)}
+/* a token ghost pill: ink on its own ground, a 3:1 --edge border */
+.m-close{--m-ring:var(--kaos);position:fixed;top:16px;right:16px;z-index:65;font-size:14px;font-weight:600;font-family:var(--font-ui);
+  color:var(--ink);border:1px solid var(--edge);background:var(--ground);border-radius:var(--radius-pill);padding:11px 20px;min-height:44px;cursor:pointer;transition:.25s;text-decoration:none;display:inline-flex;align-items:center}
+.m-close:hover{color:var(--m-ring);border-color:var(--m-ring)}
+.m-brand:focus-visible,.m-close:focus-visible{outline:3px solid var(--m-ring);outline-offset:3px}
+/* below 640px the chrome floats over the full-bleed day card, so it flips to the day mirror.
+   html raises the specificity above a [data-theme="night"] attribute on the same element */
+@media(max-width:640px){
+  html .m-brand,html .m-close,html .m-prog{--ground:var(--day-ground);--ink:var(--day-ink);--edge:var(--day-edge);--kaos:var(--day-kaos)}
+}
 
 /* ---------- the reader card ---------- */
 .reader-card{max-width:740px;margin:60px auto 96px;padding:58px 60px 60px;position:relative;
@@ -98,7 +139,7 @@ body.reading .m-close.ovl{display:inline-flex}
 .essay p{font-family:var(--font-reading);font-size:1.1875rem;line-height:1.72;color:var(--body);margin-bottom:1.25em;max-width:62ch}
 .essay p b{font-weight:600;color:var(--ink)}
 .essay p em{color:var(--ink);font-style:italic}
-.essay .qstack{border-left:3px solid var(--accent);padding:10px 0 10px 20px;margin:0 0 1.25em;background:var(--accent-wash);border-radius:0 10px 10px 0;
+.essay .qstack{border-left:3px solid var(--accent);padding:10px 0 10px 20px;margin:0 0 1.25em;background:var(--accent-wash);border-radius:0 var(--radius-md) var(--radius-md) 0;
   font-family:var(--font-reading);font-style:italic;font-size:1.08rem;line-height:1.9;color:var(--dim)}
 .essay .pointer{font-style:italic;color:var(--dim);font-size:1.05rem}
 /* seriesword: the essay's emphasized word in the series' own teal-italic, matching the title mechanic */
@@ -125,20 +166,22 @@ body.reading .m-close.ovl{display:inline-flex}
   font-family:var(--font-mono);font-size:12px;font-weight:500;letter-spacing:var(--label-ls);text-transform:uppercase;color:var(--faint)}
 
 /* ---------- your turn ---------- */
-.r-q{margin-top:40px;border:1px solid var(--accent);background:var(--accent-wash);border-radius:14px;padding:22px 24px}
+.r-q{margin-top:40px;border:1px solid var(--accent);background:var(--accent-wash);border-radius:var(--radius-lg);padding:22px 24px}
 .r-q .ql{font-family:var(--font-mono);font-size:12px;letter-spacing:var(--label-ls);text-transform:uppercase;color:var(--accent);margin-bottom:10px;font-weight:500}
 .r-q p{font-family:var(--font-reading);font-size:1.12rem;line-height:1.55;color:var(--ink)}
 .r-q .reminder{display:block;margin-top:8px}
 .r-q .qopts{display:flex;gap:26px;margin-top:12px}
-.r-q .qopts label{display:flex;align-items:center;gap:8px;font-size:1.02rem;color:var(--body);cursor:pointer}
+.r-q .qopts label{display:flex;align-items:center;gap:8px;min-height:44px;padding:0 4px;font-size:1.02rem;color:var(--body);cursor:pointer}
 .r-q .qopts input{width:17px;height:17px;accent-color:var(--accent);cursor:pointer}
+.r-q .qopts input:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
 .r-tags{margin-top:20px;display:flex;gap:10px;flex-wrap:wrap;font-family:var(--font-mono);font-size:12px;font-weight:500;color:var(--faint);letter-spacing:var(--label-ls)}
 
 /* ---------- next / prev ---------- */
 .r-next{margin-top:40px;padding-top:26px;border-top:1px solid var(--line-soft);display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap}
 .r-next .nxt{font-size:14px;font-weight:600;color:var(--dim);font-family:var(--font-ui);
-  border:1px solid var(--line);border-radius:var(--radius-pill);padding:12px 22px;min-height:48px;display:inline-flex;align-items:center;transition:.25s}
+  border:1px solid var(--edge);border-radius:var(--radius-pill);padding:12px 22px;min-height:48px;display:inline-flex;align-items:center;transition:.25s}
 .r-next .nxt:hover{color:var(--accent);border-color:var(--accent)}
+.reader-card a:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
 .r-next .nolink{font-family:var(--font-reading);font-style:italic;font-size:1rem;color:var(--dim)}
 @media(max-width:640px){
   .r-next{flex-direction:column;align-items:stretch}
