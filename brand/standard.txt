@@ -1,0 +1,7 @@
+---
+layout: null
+permalink: /brand/standard.txt
+---
+# ARCHIKAOS brand standard
+
+{% include brand-standard.md %}
