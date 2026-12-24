@@ -50,6 +50,8 @@
    --label-ls          letter-spacing of every mono label (meta, your turn, tags, spec, tense labels)
    --cres-c2-overlap   how far echo 2 tucks up under the full-voice line, in the full voice's em so the
                        sliver holds as that line shrinks on phones (keep a sliver of white)
+   --cres-c2-overlap-narrow  the same tuck under 700px wide, where the clamp shrinks the full voice and a
+                       fixed -.2em lets the glyphs touch (relax toward 0 if they still kiss)
    --cres-c3-overlap   how far echo 3 tucks up under echo 2
    --tense-inset       station inset of the tenseline words AND their labels (one knob so they stay aligned)
    --tense-band-h      height of the Minard flow band at its fullest (the "are" station)
@@ -67,11 +69,13 @@
   --reader-scrim:92%;
   --label-ls:.14em;
   --cres-c2-overlap:-.2em;
+  --cres-c2-overlap-narrow:-.17em;
   --cres-c3-overlap:-.16em;
   --tense-inset:10%;
   --tense-band-h:14px;
   --tense-ghost-fade:1;
 }
+@media(max-width:700px){:root{--cres-c2-overlap:var(--cres-c2-overlap-narrow)}}
 
 /* ---------- standalone essay page ground ---------- */
 body.essay-body{
