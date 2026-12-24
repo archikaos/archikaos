@@ -1,35 +1,69 @@
-/* essay reader stylesheet — the focused reading card, used two ways:
+/* essay reader stylesheet. The focused reading card, used two ways:
    1) standalone essay pages (/essays/<slug>/): dark ground, floating card, fixed close
    2) the homepage overlay: the same card fetched into a .modal scrim over the page
    source of truth for the essay devices (crescendo, tenseline, seriesword, qstack).
-   palette mirrors index.html's :root; keep them in sync when the palette changes. */
+   colors, fonts and radii come from brand/tokens.css (the source of truth). */
 
-:root{
-  --paper:#f7f3ea;
-  --paper-lift:#fdfbf6;
+/* token fallback. The essay layout loads brand/tokens.css first. The homepage overlay
+   reads index.html's inline mirror instead. This day copy only fills a name neither of
+   those defines, and :where() keeps it at zero specificity so a real token always wins. */
+:where(:root){
+  --ground:#f7f3ea;
+  --ground-lift:#fdfbf6;
   --card:#ffffff;
   --ink:#23262b;
   --body:#33363b;
   --dim:#655f55;
-  --faint:#958d7f;
+  --faint:#716a5e;
+  --trace:#958d7f;
+  --edge:#8a8275;
   --line:rgba(35,38,43,.13);
   --line-soft:rgba(35,38,43,.07);
   --accent:#2f6d63;
-  --accent-ink:#24564e;
+  --accent-strong:#24564e;
   --accent-wash:rgba(47,109,99,.08);
+  --on-accent:#ffffff;
+  --shadow-dialog:0 30px 80px rgba(20,18,15,.4);
+  --radius-xl:18px;
+  --radius-pill:99px;
+  --font-display:'GFS Neohellenic','Gill Sans','Trebuchet MS',sans-serif;
+  --font-reading:Newsreader,Georgia,'Times New Roman',serif;
+  --font-ui:Archivo,system-ui,'Segoe UI',Arial,sans-serif;
+  --font-mono:'JetBrains Mono',Consolas,Menlo,monospace;
+  /* transitional aliases for the retired names, until index.html stops using them */
+  --paper:var(--ground);
+  --paper-lift:var(--ground-lift);
+  --accent-ink:var(--accent-strong);
+}
+
+/* knobs: essay chrome and devices (tune these, the rules below read them)
+   --label-ls          letter-spacing of every mono label (meta, your turn, tags, spec, tense labels)
+   --cres-c2-overlap   how far echo 2 tucks up under the full-voice line, in the full voice's em so the
+                       sliver holds as that line shrinks on phones (keep a sliver of white)
+   --cres-c3-overlap   how far echo 3 tucks up under echo 2
+   --tense-inset       station inset of the tenseline words AND their labels (one knob so they stay aligned)
+   --tense-band-h      height of the Minard flow band at its fullest (the "are" station)
+   --tense-ghost-fade  opacity of the ghost tenses. 1 keeps them at 4.5:1. lower fades them past the floor */
+:root{
+  --label-ls:.14em;
+  --cres-c2-overlap:-.2em;
+  --cres-c3-overlap:-.16em;
+  --tense-inset:10%;
+  --tense-band-h:14px;
+  --tense-ghost-fade:1;
 }
 
 /* ---------- standalone essay page ground ---------- */
 body.essay-body{
   box-sizing:border-box;margin:0;padding:0;
   background:#2b2822;color:var(--body);
-  font-family:'Archivo',system-ui,sans-serif;line-height:1.6;
+  font-family:var(--font-ui);line-height:1.6;
   -webkit-font-smoothing:antialiased;
 }
 /* :where() keeps these at zero specificity so component rules (.reader-card etc.) always win */
 :where(body.essay-body *){box-sizing:border-box;margin:0;padding:0}
 :where(body.essay-body a){color:inherit;text-decoration:none}
-body.essay-body ::selection{background:var(--accent);color:#fff}
+body.essay-body ::selection{background:var(--accent);color:var(--on-accent)}
 
 /* ---------- overlay scrim (homepage) ---------- */
 .modal{position:fixed;inset:0;z-index:60;display:none;overflow-y:auto;background:rgba(38,35,30,.6);backdrop-filter:blur(6px)}
@@ -42,69 +76,72 @@ body.reading .m-close.ovl{display:inline-flex}
 
 /* ---------- fixed chrome: progress, brand, close ---------- */
 .m-prog{position:fixed;top:0;left:0;height:3px;width:0;background:var(--accent);z-index:64}
-.m-brand{position:fixed;top:20px;left:20px;z-index:65;font-family:'Fraunces',serif;font-weight:700;font-size:1.05rem;letter-spacing:-.01em;color:#f3efe7;text-transform:uppercase;text-decoration:none}
+.m-brand{position:fixed;top:20px;left:20px;z-index:65;font-family:var(--font-display);font-weight:700;font-size:1.05rem;letter-spacing:-.01em;color:#f3efe7;text-transform:uppercase;text-decoration:none}
 .m-brand span{color:#7fc2b5}
-.m-close{position:fixed;top:16px;right:16px;z-index:65;font-size:14px;font-weight:600;font-family:'Archivo',sans-serif;
-  color:var(--ink);border:1px solid var(--line);background:rgba(255,255,255,.95);border-radius:99px;padding:11px 20px;min-height:44px;cursor:pointer;transition:.25s;text-decoration:none;display:inline-flex;align-items:center}
+.m-close{position:fixed;top:16px;right:16px;z-index:65;font-size:14px;font-weight:600;font-family:var(--font-ui);
+  color:var(--ink);border:1px solid var(--line);background:rgba(255,255,255,.95);border-radius:var(--radius-pill);padding:11px 20px;min-height:44px;cursor:pointer;transition:.25s;text-decoration:none;display:inline-flex;align-items:center}
 .m-close:hover{color:var(--accent);border-color:var(--accent)}
 
 /* ---------- the reader card ---------- */
 .reader-card{max-width:740px;margin:60px auto 96px;padding:58px 60px 60px;position:relative;
-  background:var(--paper);color:var(--ink);border-radius:18px;border-top:3px solid var(--accent);
-  box-shadow:0 30px 80px rgba(20,18,15,.4)}
+  background:var(--ground);color:var(--ink);border-radius:var(--radius-xl);border-top:3px solid var(--accent);
+  box-shadow:var(--shadow-dialog)}
 @media(max-width:640px){.reader-card{margin:0;padding:74px 22px 60px;min-height:100vh;border-radius:0}}
-.r-meta{display:flex;gap:16px;flex-wrap:wrap;font-family:'JetBrains Mono',monospace;font-size:10.5px;letter-spacing:.08em;color:var(--faint);margin-bottom:24px;text-transform:uppercase}
+.r-meta{display:flex;gap:6px 16px;flex-wrap:wrap;font-family:var(--font-mono);font-size:12px;font-weight:500;letter-spacing:var(--label-ls);color:var(--faint);margin-bottom:24px;text-transform:uppercase}
 .r-meta .acc{color:var(--accent);font-weight:500}
-.r-title{font-family:'Fraunces',serif;font-weight:600;font-size:clamp(1.7rem,4.5vw,2.6rem);letter-spacing:-.015em;line-height:1.12;margin-bottom:8px;color:var(--ink)}
+.r-title{font-family:var(--font-display);font-weight:700;font-size:clamp(1.7rem,4.5vw,2.6rem);letter-spacing:-.005em;word-spacing:-.14em;line-height:1.12;margin-bottom:8px;color:var(--ink)}
 .r-title .w{color:var(--faint)}
-.r-title .on{color:var(--accent);font-style:italic}
+.r-title .on{color:var(--accent);font-style:italic;white-space:nowrap}
 .r-part{font-size:13px;color:var(--dim);letter-spacing:.1em;text-transform:uppercase;font-weight:600;margin-bottom:40px}
 
 /* ---------- essay body ---------- */
-.essay p{font-family:'Newsreader',serif;font-size:clamp(1.12rem,1.05rem + .35vw,1.24rem);line-height:1.72;color:var(--body);margin-bottom:1.25em;max-width:62ch}
+.essay p{font-family:var(--font-reading);font-size:1.1875rem;line-height:1.72;color:var(--body);margin-bottom:1.25em;max-width:62ch}
 .essay p b{font-weight:600;color:var(--ink)}
 .essay p em{color:var(--ink);font-style:italic}
 .essay .qstack{border-left:3px solid var(--accent);padding:10px 0 10px 20px;margin:0 0 1.25em;background:var(--accent-wash);border-radius:0 10px 10px 0;
-  font-family:'Newsreader',serif;font-style:italic;font-size:1.08rem;line-height:1.9;color:var(--dim)}
+  font-family:var(--font-reading);font-style:italic;font-size:1.08rem;line-height:1.9;color:var(--dim)}
 .essay .pointer{font-style:italic;color:var(--dim);font-size:1.05rem}
 /* seriesword: the essay's emphasized word in the series' own teal-italic, matching the title mechanic */
 .essay .seriesword{color:var(--accent);font-style:italic;font-weight:500}
-/* crescendo: the stamped line arrives first, full voice and full size, then trails off into
-   its own echo, decreasing in size and strength */
-.essay .crescendo{margin:.3em 0 1.6em;font-family:'Fraunces',serif;font-style:italic}
+/* crescendo: the stamped line arrives first, full voice and full size in the display face, then
+   trails off into its own echo in reading italic, decreasing in size and strength. The echoes are
+   aria-hidden in the markup (decoration), so their fade may sit under the text contrast floor.
+   overlap knobs: --cres-c2-overlap, --cres-c3-overlap (top of this file) */
+.essay .crescendo{margin:.3em 0 1.6em;font-style:italic}
 .essay .crescendo div{line-height:1}
-.essay .crescendo .c1{font-weight:600;font-size:clamp(1.7rem,4vw,2.3rem);color:var(--ink);line-height:1.05}
-.essay .crescendo .c2{font-weight:500;font-size:1.35rem;color:var(--dim);opacity:.7;margin-top:-.38em;mix-blend-mode:multiply}
-.essay .crescendo .c3{font-weight:500;font-size:1.05rem;color:var(--faint);opacity:.5;margin-top:-.14em;mix-blend-mode:multiply}
-/* tenseline: a Minard band. presence rendered as flow thickness; full width, words at the 80% stations */
-.essay .tenseline{position:relative;margin:.3em 0 0;font-family:'Fraunces',serif;font-style:italic;font-size:clamp(1.4rem,3.2vw,1.9rem);
-  display:flex;justify-content:space-between;align-items:baseline;padding:0 10% 26px}
-.essay .tenseline::before{content:"";position:absolute;left:0;right:0;bottom:2px;height:14px;
-  background:linear-gradient(90deg,rgba(47,109,99,.25),var(--accent) 50%,rgba(47,109,99,.25));
+.essay .crescendo .c1{font-family:var(--font-display);font-weight:700;word-spacing:-.14em;font-size:clamp(1.7rem,4vw,2.3rem);color:var(--ink);line-height:1.05;margin-bottom:var(--cres-c2-overlap)}
+.essay .crescendo .c2{font-family:var(--font-reading);font-weight:400;font-size:1.35rem;color:var(--dim);opacity:.7;mix-blend-mode:multiply}
+.essay .crescendo .c3{font-family:var(--font-reading);font-weight:400;font-size:1.05rem;color:var(--faint);opacity:.5;margin-top:var(--cres-c3-overlap);mix-blend-mode:multiply}
+/* tenseline: a Minard band. presence rendered as flow thickness, full width, words at the inset stations.
+   knobs: --tense-inset, --tense-band-h, --tense-ghost-fade (top of this file) */
+.essay .tenseline{position:relative;margin:.3em 0 0;font-family:var(--font-display);font-style:italic;font-size:clamp(1.5rem,3.2vw,1.9rem);word-spacing:-.14em;
+  display:flex;justify-content:space-between;align-items:baseline;padding:0 var(--tense-inset) calc(var(--tense-band-h) + 12px)}
+.essay .tenseline::before{content:"";position:absolute;left:0;right:0;bottom:2px;height:var(--tense-band-h);
+  background:linear-gradient(90deg,color-mix(in srgb,var(--accent) 25%,transparent),var(--accent) 50%,color-mix(in srgb,var(--accent) 25%,transparent));
   clip-path:polygon(0 49%,50% 0,100% 49%,100% 51%,50% 100%,0 51%)}
-.essay .tenseline .ghost{font-weight:500;color:var(--faint);opacity:.5}
-.essay .tenseline .solid{font-weight:600;color:var(--ink);font-size:1.25em}
-.essay .tense-labs{display:flex;justify-content:space-between;padding:0 10%;margin:7px 0 3.8em;
-  font-family:'JetBrains Mono',monospace;font-size:9px;letter-spacing:.16em;text-transform:uppercase;color:var(--faint)}
+.essay .tenseline .ghost{font-weight:400;color:var(--faint);opacity:var(--tense-ghost-fade)}
+.essay .tenseline .solid{font-weight:700;color:var(--ink);font-size:1.25em}
+.essay .tense-labs{display:flex;justify-content:space-between;padding:0 var(--tense-inset);margin:7px 0 3.8em;
+  font-family:var(--font-mono);font-size:12px;font-weight:500;letter-spacing:var(--label-ls);text-transform:uppercase;color:var(--faint)}
 
 /* ---------- your turn ---------- */
 .r-q{margin-top:40px;border:1px solid var(--accent);background:var(--accent-wash);border-radius:14px;padding:22px 24px}
-.r-q .ql{font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:var(--accent);margin-bottom:10px;font-weight:500}
-.r-q p{font-family:'Newsreader',serif;font-size:1.12rem;line-height:1.55;color:var(--ink)}
+.r-q .ql{font-family:var(--font-mono);font-size:12px;letter-spacing:var(--label-ls);text-transform:uppercase;color:var(--accent);margin-bottom:10px;font-weight:500}
+.r-q p{font-family:var(--font-reading);font-size:1.12rem;line-height:1.55;color:var(--ink)}
 .r-q .reminder{display:block;margin-top:8px}
 .r-q .qopts{display:flex;gap:26px;margin-top:12px}
 .r-q .qopts label{display:flex;align-items:center;gap:8px;font-size:1.02rem;color:var(--body);cursor:pointer}
 .r-q .qopts input{width:17px;height:17px;accent-color:var(--accent);cursor:pointer}
-.r-tags{margin-top:20px;display:flex;gap:10px;flex-wrap:wrap;font-family:'JetBrains Mono',monospace;font-size:10.5px;color:var(--faint);letter-spacing:.05em}
+.r-tags{margin-top:20px;display:flex;gap:10px;flex-wrap:wrap;font-family:var(--font-mono);font-size:12px;font-weight:500;color:var(--faint);letter-spacing:var(--label-ls)}
 
 /* ---------- next / prev ---------- */
 .r-next{margin-top:40px;padding-top:26px;border-top:1px solid var(--line-soft);display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap}
-.r-next .nxt{font-size:14px;font-weight:600;color:var(--dim);font-family:'Archivo',sans-serif;
-  border:1px solid var(--line);border-radius:99px;padding:12px 22px;min-height:48px;display:inline-flex;align-items:center;transition:.25s}
+.r-next .nxt{font-size:14px;font-weight:600;color:var(--dim);font-family:var(--font-ui);
+  border:1px solid var(--line);border-radius:var(--radius-pill);padding:12px 22px;min-height:48px;display:inline-flex;align-items:center;transition:.25s}
 .r-next .nxt:hover{color:var(--accent);border-color:var(--accent)}
-.r-next .nolink{font-family:'Newsreader',serif;font-style:italic;font-size:1rem;color:var(--dim)}
+.r-next .nolink{font-family:var(--font-reading);font-style:italic;font-size:1rem;color:var(--dim)}
 @media(max-width:640px){
   .r-next{flex-direction:column;align-items:stretch}
   .r-next .nxt{width:100%;justify-content:center}
 }
-.r-spec{margin-top:28px;font-family:'JetBrains Mono',monospace;font-size:9.5px;letter-spacing:.12em;color:var(--faint);text-transform:uppercase}
+.r-spec{margin-top:28px;font-family:var(--font-mono);font-size:12px;font-weight:500;letter-spacing:var(--label-ls);line-height:1.5;color:var(--faint);text-transform:uppercase}

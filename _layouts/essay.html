@@ -17,7 +17,9 @@
 <link rel="alternate" type="application/atom+xml" title="ARCHIKAOS essays" href="{{ '/feed.xml' | absolute_url }}">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,wght@0,500;0,600;0,700;1,500;1,600&family=Newsreader:ital,wght@0,400;0,500;1,400&family=Archivo:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=GFS+Neohellenic:ital,wght@0,400;0,700;1,400;1,700&family=Newsreader:ital,wght@0,400;0,500;1,400&family=Archivo:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="{{ '/brand/tokens.css' | relative_url }}">
+<link rel="stylesheet" href="{{ '/brand/components.css' | relative_url }}">
 <link rel="stylesheet" href="{{ '/assets/essay.css' | relative_url }}">
 <link rel="icon" type="image/png" sizes="32x32" href="{{ '/assets/favicon-32.png' | relative_url }}">
 <link rel="icon" type="image/png" sizes="96x96" href="{{ '/assets/favicon-96.png' | relative_url }}">
@@ -43,7 +45,7 @@
     {% if page.next %}<a class="nxt" href="{{ page.next.url | relative_url }}">Next: {{ page.next.num }}. {{ page.next.part }}</a>
     {% elsif page.next_tease %}<span class="nolink">{{ page.next_tease }}</span>{% endif %}
   </div>
-  <div class="r-spec">Reader spec: positive polarity · serif at 19px · ~62ch measure · 1.7 leading</div>
+  <div class="r-spec">Reader spec: positive polarity · serif at 19px · ~62ch measure · 1.72 leading</div>
 </main>
 
 <script>

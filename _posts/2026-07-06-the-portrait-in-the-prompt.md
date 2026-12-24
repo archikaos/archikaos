@@ -12,7 +12,7 @@ next_tease: The essay continues Monday, July 13.
 linkedin: https://www.linkedin.com/posts/jordan-billingsley_you-probably-didnt-know-i-have-a-website-share-7482621063043108864-kXCj/
 ---
 <p>Every day, millions of us type some version of the same sentence into AI.</p>
-<div class="crescendo"><div class="c1">You are an expert.</div><div class="c2">You are an expert.</div><div class="c3">You are an expert.</div></div>
+<div class="crescendo"><div class="c1">You are an expert.</div><div class="c2" aria-hidden="true">You are an expert.</div><div class="c3" aria-hidden="true">You are an expert.</div></div>
 <p>The strange part is not that the machine answers.<br>The strange part is what that sentence reveals about us.</p>
 <p>This is the first of five short essays, one for each word of the title. Together they make a single argument. The machine speaks with the voice of everyone. The question is whether we can still answer as someone.</p>
 <p>Starting with the first word.</p>
