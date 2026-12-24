@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="day">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -21,27 +21,100 @@
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
 <link rel="alternate" type="application/atom+xml" title="ARCHIKAOS essays" href="/feed.xml">
 <style>
-  :root{
-    /* calm palette: warm cream ground, warm near-black ink, one desaturated teal accent.
-       (arousal tracks saturation; blue-greens rate most restorative; fewer colors > "the right" colors) */
-    --paper:#f7f3ea;
-    --paper-lift:#fdfbf6;
+  /* ---------- tokens ----------
+     inline mirror of brand/tokens.css (custom properties only). brand/tokens.css is the source of truth.
+     change a value there first, then copy it here, so this page stays a self-contained artifact.
+     calm palette: warm cream ground, warm near-black ink, one desaturated teal accent.
+     (arousal tracks saturation; blue-greens rate most restorative; fewer colors > "the right" colors) */
+  :root,[data-theme="day"]{
+    --ground:#f7f3ea;
+    --ground-lift:#fdfbf6;
     --card:#ffffff;
     --ink:#23262b;
     --body:#33363b;
     --dim:#655f55;
-    --faint:#958d7f;
+    --faint:#716a5e;         /* faint text, 4.5:1 or better on ground */
+    --trace:#958d7f;         /* decoration only (canvas nodes, the footer goat). text never uses it */
+    --edge:#8a8275;
     --line:rgba(35,38,43,.13);
     --line-soft:rgba(35,38,43,.07);
-    --accent:#2f6d63;        /* deep calm teal, 5.4:1 on paper */
-    --accent-ink:#24564e;
+    --accent:#2f6d63;        /* deep calm teal, 5.4:1 on ground */
+    --accent-strong:#24564e;
     --accent-wash:rgba(47,109,99,.08);
+    --on-accent:#ffffff;
+    --kaos:#2f6d63;
+    --mark-lit:#2f6d63;
+    --mark-shade:#76725f;
+    --margin-fill:#ffffff;
+    --margin-ink:#23262b;
+    --shadow-card:0 10px 30px rgba(35,38,43,.06);
+    --shadow-margin:0 18px 44px rgba(35,38,43,.09);
+    --shadow-dialog:0 30px 80px rgba(20,18,15,.4);
+  }
+  [data-theme="night"]{
+    --ground:#2b2822;
+    --ground-lift:#35312a;
+    --card:#3b372f;
+    --ink:#f7f3ea;
+    --body:#e4decf;
+    --dim:#b8b1a3;
+    --faint:#ada695;
+    --trace:#76725f;
+    --edge:#968f7e;
+    --line:rgba(247,243,234,.18);
+    --line-soft:rgba(247,243,234,.09);
+    --accent:#e6db74;
+    --accent-strong:#f1e99f;
+    --accent-wash:rgba(230,219,116,.1);
+    --on-accent:#23262b;
+    --kaos:#7fc2b5;
+    --mark-lit:#e6db74;
+    --mark-shade:#76725f;
+    --margin-fill:#e6db74;
+    --margin-ink:#23262b;
+  }
+  :root{
+    --space-1:4px;
+    --space-2:8px;
+    --space-3:14px;
+    --space-4:20px;
+    --space-5:28px;
+    --space-6:36px;
+    --space-7:56px;
+    --space-8:96px;
+    --grid-cell:60px;
+    --radius-sm:8px;
+    --radius-md:12px;
+    --radius-lg:16px;
+    --radius-xl:18px;
+    --radius-pill:99px;
+    --font-display:'GFS Neohellenic','Gill Sans','Trebuchet MS',sans-serif;
+    --font-reading:Newsreader,Georgia,'Times New Roman',serif;
+    --font-ui:Archivo,system-ui,'Segoe UI',Arial,sans-serif;
+    --font-mono:'JetBrains Mono',Consolas,Menlo,monospace;
+    /* homepage-local, not in the standard */
     --maxw:1080px;
+    /* knobs (homepage-local): header veil strength once scrolled, the book-cover shadows
+       (no standard token yet), the exe-link dotted rule, the margin-card red line, the spark mid bar */
+    --hdr-veil:90%;
+    --shadow-cover:0 10px 26px rgba(35,38,43,.18);
+    --shadow-cover-lift:0 18px 40px rgba(35,38,43,.26);
+    --exe-rule:55%;
+    --margin-rule:25%;
+    --spark-mid:45%;
+  }
+  /* transitional aliases: assets/essay.css (the overlay card) still reads the old names.
+     remove these once essay.css moves to --ground, --ground-lift and --accent-strong.
+     declared on every themed element so they follow the theme */
+  :root,[data-theme]{
+    --paper:var(--ground);
+    --paper-lift:var(--ground-lift);
+    --accent-ink:var(--accent-strong);
   }
   *{box-sizing:border-box;margin:0;padding:0}
   html{scroll-behavior:smooth}
   body{
-    background:var(--paper);color:var(--body);
+    background:var(--ground);color:var(--body);
     font-family:'Archivo',system-ui,sans-serif;font-weight:400;line-height:1.6;
     -webkit-font-smoothing:antialiased;overflow-x:hidden;
   }
@@ -49,7 +122,7 @@
   @media(max-width:600px){.wrap{padding:0 20px}}
   .mono{font-family:'JetBrains Mono',monospace;font-weight:500;letter-spacing:.06em}
   a{color:inherit;text-decoration:none}
-  ::selection{background:var(--accent);color:#fff}
+  ::selection{background:var(--accent);color:var(--on-accent)}
 
   .reveal{opacity:0;transform:translateY(12px);transition:opacity .6s ease,transform .6s ease}
   .reveal.in{opacity:1;transform:none}
@@ -57,17 +130,17 @@
 
   /* ---------- header ---------- */
   header{position:fixed;top:0;left:0;right:0;z-index:30;display:flex;justify-content:flex-end;align-items:center;
-    padding:10px 28px;gap:16px;background:rgba(247,243,234,0);backdrop-filter:blur(0);
+    padding:10px 28px;gap:16px;background:color-mix(in srgb,var(--ground) 0%,transparent);backdrop-filter:blur(0);
     border-bottom:1px solid transparent;transition:background .4s,border-color .4s,backdrop-filter .4s}
-  header.scrolled{background:rgba(247,243,234,.9);backdrop-filter:blur(8px);border-bottom:1px solid var(--line-soft)}
+  header.scrolled{background:color-mix(in srgb,var(--ground) var(--hdr-veil),transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line-soft)}
   .hnav{display:flex;gap:24px;align-items:center}
   .hnav a{font-size:13.5px;font-weight:500;color:var(--dim);transition:color .25s}
   .hnav a:hover{color:var(--ink)}
-  .hsub{font-size:13px;font-weight:600;background:var(--accent);color:#fff !important;padding:9px 18px;border-radius:99px;transition:background .25s;white-space:nowrap}
-  .hsub:hover{background:var(--accent-ink)}
+  .hsub{font-size:13px;font-weight:600;background:var(--accent);color:var(--on-accent) !important;padding:9px 18px;border-radius:var(--radius-pill);transition:background .25s;white-space:nowrap}
+  .hsub:hover{background:var(--accent-strong)}
   /* ghost pill for the book; hides with the plain links on mobile so Get Essays stays the lone CTA */
   .hbook{font-size:13px;font-weight:600;color:var(--accent) !important;border:1px solid var(--accent);
-    padding:8px 17px;border-radius:99px;white-space:nowrap;transition:background .25s}
+    padding:8px 17px;border-radius:var(--radius-pill);white-space:nowrap;transition:background .25s}
   .hbook:hover{background:var(--accent-wash)}
   @media(max-width:900px){.hnav a:not(.hsub){display:none}}
   @media(max-width:900px){
@@ -103,7 +176,7 @@
   .hero-sub b{color:var(--ink);font-weight:600}
   .hero-links{display:flex;gap:12px 28px;flex-wrap:wrap;margin-top:20px}
   .tlink{font-weight:600;font-size:14.5px;color:var(--accent);border-bottom:1.5px solid transparent;padding-bottom:2px;transition:border-color .2s,color .2s}
-  .tlink:hover{border-color:var(--accent);color:var(--accent-ink)}
+  .tlink:hover{border-color:var(--accent);color:var(--accent-strong)}
   .hero-form{margin-top:22px;max-width:420px}
 
   @media(max-width:820px){
@@ -112,20 +185,20 @@
   }
 
   /* forms */
-  .sub-form{display:flex;border:1px solid var(--line);background:var(--card);border-radius:12px;overflow:hidden}
+  .sub-form{display:flex;border:1px solid var(--line);background:var(--card);border-radius:var(--radius-md);overflow:hidden}
   .sub-form input{flex:1;min-width:0;background:transparent;border:0;outline:0;color:var(--ink);
     font-family:'Archivo',sans-serif;font-size:16px;padding:14px 16px}
   .sub-form input::placeholder{color:var(--faint)}
   .sub-form button{font-family:'Archivo',sans-serif;font-size:14px;font-weight:600;
-    background:var(--accent);color:#fff;border:0;padding:0 20px;min-height:48px;cursor:pointer;transition:background .25s;white-space:nowrap}
-  .sub-form button:hover{background:var(--accent-ink)}
+    background:var(--accent);color:var(--on-accent);border:0;padding:0 20px;min-height:48px;cursor:pointer;transition:background .25s;white-space:nowrap}
+  .sub-form button:hover{background:var(--accent-strong)}
   .sub-note{margin-top:9px;font-size:12.5px;color:var(--faint);line-height:1.6}
   .sub-note.ok{color:var(--accent);font-weight:500}
   @media(max-width:480px){.sub-form{flex-direction:column}.sub-form button{padding:14px}}
 
   /* get-essays window: email or fork, reader's choice */
   .get-card{max-width:500px;margin:14vh auto;padding:34px 32px 30px;position:relative;
-    background:var(--paper);border-radius:18px;border-top:3px solid var(--accent);box-shadow:0 30px 80px rgba(20,18,15,.4)}
+    background:var(--ground);border-radius:var(--radius-xl);border-top:3px solid var(--accent);box-shadow:var(--shadow-dialog)}
   @media(max-width:560px){.get-card{margin:8vh 14px;padding:28px 22px 26px}}
   .get-card h3{font-family:'Fraunces',serif;font-weight:600;font-size:1.55rem;letter-spacing:-.01em;color:var(--ink);margin-bottom:10px}
   .get-card .gp{color:var(--dim);font-size:.98rem;line-height:1.6;margin-bottom:16px}
@@ -134,19 +207,19 @@
   .get-card .gdiv::before,.get-card .gdiv::after{content:"";flex:1;height:1px;background:var(--line-soft)}
   .get-card .galt{color:var(--dim);font-size:.95rem;line-height:1.65}
   .get-card .galt a{color:var(--accent);font-weight:600}
-  .get-card .galt a:hover{color:var(--accent-ink)}
+  .get-card .galt a:hover{color:var(--accent-strong)}
   .get-x{position:absolute;top:14px;right:14px;font-size:13px;font-weight:600;font-family:'Archivo',sans-serif;
-    color:var(--dim);border:1px solid var(--line);background:transparent;border-radius:99px;padding:8px 14px;min-height:38px;cursor:pointer;transition:.25s}
+    color:var(--dim);border:1px solid var(--line);background:transparent;border-radius:var(--radius-pill);padding:8px 14px;min-height:38px;cursor:pointer;transition:.25s}
   .get-x:hover{color:var(--accent);border-color:var(--accent)}
   .get-note{display:none;font-family:'Newsreader',serif;font-style:italic;font-size:1.05rem;color:var(--dim);margin:-6px 0 16px}
   .get-card.drafting .get-note{display:block}
-  .kofi-btn{display:inline-flex;align-items:center;gap:9px;margin-top:14px;background:var(--accent);color:#fff !important;
-    font-weight:600;font-size:14px;border-radius:99px;padding:11px 20px;min-height:44px;transition:background .25s}
-  .kofi-btn:hover{background:var(--accent-ink)}
+  .kofi-btn{display:inline-flex;align-items:center;gap:9px;margin-top:14px;background:var(--accent);color:var(--on-accent) !important;
+    font-weight:600;font-size:14px;border-radius:var(--radius-pill);padding:11px 20px;min-height:44px;transition:background .25s}
+  .kofi-btn:hover{background:var(--accent-strong)}
   .kofi-btn .kofi-cup{height:22px;width:auto}
   /* subtle in-prose link to a not-yet-published essay; becomes a real essay link at publish */
-  .exe-link{color:var(--accent);border-bottom:1px dotted rgba(47,109,99,.55);cursor:pointer;transition:border-color .2s,color .2s}
-  .exe-link:hover{color:var(--accent-ink);border-bottom-style:solid}
+  .exe-link{color:var(--accent);border-bottom:1px dotted color-mix(in srgb,var(--accent) var(--exe-rule),transparent);cursor:pointer;transition:border-color .2s,color .2s}
+  .exe-link:hover{color:var(--accent-strong);border-bottom-style:solid}
 
   /* ---------- sections ---------- */
   section{padding:56px 0;border-top:1px solid var(--line-soft)}
@@ -166,7 +239,7 @@
   .plan-label{margin:38px 0 14px}
   .plan-cards{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
   @media(max-width:820px){.plan-cards{grid-template-columns:1fr}}
-  .plan-card{border:1px solid var(--line-soft);background:var(--paper-lift);border-radius:14px;padding:20px 22px;
+  .plan-card{border:1px solid var(--line-soft);background:var(--ground-lift);border-radius:var(--radius-lg);padding:20px 22px;
     display:flex;flex-direction:column;gap:7px;cursor:pointer;transition:background .25s,border-color .25s}
   .plan-card:hover{background:var(--card);border-color:var(--line)}
   .plan-card h3{font-family:'Fraunces',serif;font-weight:600;font-size:1.12rem;line-height:1.25;color:var(--ink)}
@@ -174,7 +247,7 @@
   .plan-card .plan-date{margin-top:auto;padding-top:8px;font-size:12px;color:var(--faint)}
 
   /* ---------- writing ---------- */
-  .series-card{border:1px solid var(--line-soft);background:var(--paper-lift);border-radius:14px;padding:20px 24px;margin-bottom:20px;
+  .series-card{border:1px solid var(--line-soft);background:var(--ground-lift);border-radius:var(--radius-lg);padding:20px 24px;margin-bottom:20px;
     display:grid;grid-template-columns:1fr auto;gap:20px;align-items:center}
   @media(max-width:760px){.series-card{grid-template-columns:1fr;gap:10px}}
   .series-card h3{font-family:'Fraunces',serif;font-weight:600;font-size:clamp(1.1rem,2.2vw,1.4rem);color:var(--ink);margin-bottom:5px}
@@ -187,11 +260,10 @@
   .toclist{padding-left:24px;border-left:2px solid var(--line-soft)}
   @media(max-width:640px){.toclist{padding-left:14px}}
   .toc{display:grid;grid-template-columns:40px 1fr auto;gap:16px;align-items:baseline;
-    padding:12px 10px 12px 0;border-bottom:1px solid var(--line-soft);transition:background .25s,padding-left .25s;border-radius:8px}
+    padding:12px 10px 12px 0;border-bottom:1px solid var(--line-soft);transition:background .25s,padding-left .25s;border-radius:var(--radius-sm)}
   .toc:last-child{border-bottom:0}
   .toc.live{cursor:pointer}
-  .toc.live:hover{background:var(--paper-lift);padding-left:8px}
-  .toc.tk{opacity:.5}
+  .toc.live:hover{background:var(--ground-lift);padding-left:8px}
   @media(max-width:640px){
     .toclist{padding-left:14px}
     .toc{grid-template-columns:26px 1fr;gap:10px;padding:14px 4px 14px 0}
@@ -206,6 +278,10 @@
   .t-sent .t-date{color:var(--faint);font-size:.88rem}
   .t-act{font-size:13px;font-weight:600;color:var(--dim);white-space:nowrap;align-self:center}
   .toc.live:hover .t-act{color:var(--accent)}
+  /* forthcoming rows: color roles, not opacity. title dim, the rest faint, the lit word dim */
+  .toc.tk .t-title{color:var(--dim)}
+  .toc.tk .t-sent{color:var(--faint)}
+  .toc.tk .t-sent .on{color:var(--dim)}
   .toc.tk .t-act{font-weight:400;font-style:italic;color:var(--faint)}
 
   /* ---------- the chaos ---------- */
@@ -225,23 +301,23 @@
   .chaos-pledge b{color:var(--accent);font-weight:600}
   /* the margin: a quiet ruled page to write on */
   .margin-card{background:
-      linear-gradient(90deg,transparent 26px,rgba(47,109,99,.25) 26px,rgba(47,109,99,.25) 27px,transparent 27px),
-      repeating-linear-gradient(var(--card),var(--card) 31px,rgba(35,38,43,.05) 31px,rgba(35,38,43,.05) 32px);
+      linear-gradient(90deg,transparent 26px,color-mix(in srgb,var(--accent) var(--margin-rule),transparent) 26px,color-mix(in srgb,var(--accent) var(--margin-rule),transparent) 27px,transparent 27px),
+      repeating-linear-gradient(var(--card),var(--card) 31px,var(--line-soft) 31px,var(--line-soft) 32px);
     background-color:var(--card);color:var(--ink);padding:32px 30px 30px 44px;
-    border:1px solid var(--line-soft);border-radius:16px;box-shadow:0 18px 44px rgba(35,38,43,.09)}
+    border:1px solid var(--line-soft);border-radius:var(--radius-lg);box-shadow:var(--shadow-margin)}
   .margin-card .ah{display:flex;justify-content:space-between;font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:.12em;color:var(--faint);margin-bottom:22px;text-transform:uppercase}
   .margin-card label{display:block;font-size:12px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--dim);margin:0 0 7px}
   .margin-card label span{font-weight:400;text-transform:none;letter-spacing:0;color:var(--faint)}
-  .margin-card input,.margin-card textarea{width:100%;background:#fff;border:1px solid var(--line);border-radius:9px;color:var(--ink);
+  .margin-card input,.margin-card textarea{width:100%;background:var(--card);border:1px solid var(--line);border-radius:var(--radius-md);color:var(--ink);
     font-family:'Archivo',sans-serif;font-size:16px;padding:13px 14px;outline:0;transition:border-color .2s;margin-bottom:18px}
   .margin-card textarea{min-height:130px;resize:vertical;line-height:1.6}
   .margin-card input::placeholder,.margin-card textarea::placeholder{color:var(--faint)}
   .margin-card input:focus,.margin-card textarea:focus{border-color:var(--accent)}
   .chaos-row{display:grid;grid-template-columns:1fr 1fr;gap:14px}
   @media(max-width:520px){.chaos-row{grid-template-columns:1fr}}
-  .margin-card button{width:100%;font-family:'Archivo',sans-serif;font-size:15px;font-weight:600;border-radius:10px;
-    background:var(--accent);color:#fff;border:0;padding:16px;min-height:52px;cursor:pointer;transition:background .25s}
-  .margin-card button:hover{background:var(--accent-ink)}
+  .margin-card button{width:100%;font-family:'Archivo',sans-serif;font-size:15px;font-weight:600;border-radius:var(--radius-pill);
+    background:var(--accent);color:var(--on-accent);border:0;padding:16px;min-height:52px;cursor:pointer;transition:background .25s}
+  .margin-card button:hover{background:var(--accent-strong)}
   @media(max-width:600px){.margin-card{padding:26px 22px 24px 34px}}
   .chaos-note{margin-top:12px;font-size:12.5px;color:var(--faint);line-height:1.6}
   .chaos-note.ok{color:var(--accent);font-weight:500}
@@ -252,27 +328,27 @@
   @media(max-width:820px){.shelf{grid-template-columns:1fr}}
   .bk{display:grid;grid-template-columns:190px 1fr;gap:26px;align-items:start}
   @media(max-width:520px){.bk{grid-template-columns:1fr;gap:18px}.bk .cover{max-width:150px}}
-  .cover{display:block;width:100%;height:auto;border-radius:8px;
-    transition:transform .3s,box-shadow .3s;box-shadow:0 10px 26px rgba(35,38,43,.18)}
-  a:hover .cover{transform:translateY(-5px);box-shadow:0 18px 40px rgba(35,38,43,.26)}
+  .cover{display:block;width:100%;height:auto;border-radius:var(--radius-sm);
+    transition:transform .3s,box-shadow .3s;box-shadow:var(--shadow-cover)}
+  a:hover .cover{transform:translateY(-5px);box-shadow:var(--shadow-cover-lift)}
   .bk-info .badge{display:inline-block;font-size:11.5px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;
-    color:var(--accent);background:var(--accent-wash);border-radius:99px;padding:5px 12px;margin-bottom:14px}
+    color:var(--accent);background:var(--accent-wash);border-radius:var(--radius-pill);padding:5px 12px;margin-bottom:14px}
   .bk-info h3{font-family:'Fraunces',serif;font-weight:600;font-size:1.35rem;letter-spacing:-.01em;line-height:1.2;margin-bottom:6px;color:var(--ink)}
   .bk-info .byline{font-size:12.5px;color:var(--faint);letter-spacing:.04em;margin-bottom:12px;text-transform:uppercase}
   .bk-info p{color:var(--dim);font-size:.98rem;line-height:1.65;max-width:44ch}
   .bk-info .blink{display:inline-block;margin-top:14px;font-size:14px;font-weight:600;color:var(--accent)}
-  .bk-info .blink:hover{color:var(--accent-ink)}
+  .bk-info .blink:hover{color:var(--accent-strong)}
 
   /* ---------- speaking ---------- */
-  .keynote{background:var(--card);border:1px solid var(--line-soft);border-left:4px solid var(--accent);border-radius:16px;
-    padding:34px 36px;margin-bottom:40px;display:grid;grid-template-columns:1fr auto;gap:28px;align-items:center;box-shadow:0 10px 30px rgba(35,38,43,.06)}
+  .keynote{background:var(--card);border:1px solid var(--line-soft);border-left:4px solid var(--accent);border-radius:var(--radius-lg);
+    padding:34px 36px;margin-bottom:40px;display:grid;grid-template-columns:1fr auto;gap:28px;align-items:center;box-shadow:var(--shadow-card)}
   @media(max-width:760px){.keynote{grid-template-columns:1fr}}
   .keynote .kk{font-size:11.5px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--accent);margin-bottom:10px}
   .keynote h3{font-family:'Fraunces',serif;font-weight:600;font-size:clamp(1.3rem,3vw,1.8rem);letter-spacing:-.01em;line-height:1.2;margin-bottom:6px;color:var(--ink)}
   .keynote .ksub{font-size:.98rem;font-weight:600;color:var(--body);margin-bottom:10px;max-width:56ch}
   .keynote p{color:var(--dim);font-size:.98rem;line-height:1.65;max-width:56ch}
-  .keynote .kcta{font-size:14px;font-weight:600;background:var(--accent);color:#fff;border-radius:99px;padding:13px 24px;min-height:48px;display:inline-flex;align-items:center;transition:background .25s;white-space:nowrap;justify-self:start}
-  .keynote .kcta:hover{background:var(--accent-ink)}
+  .keynote .kcta{font-size:14px;font-weight:600;background:var(--accent);color:var(--on-accent);border-radius:var(--radius-pill);padding:13px 24px;min-height:48px;display:inline-flex;align-items:center;transition:background .25s;white-space:nowrap;justify-self:start}
+  .keynote .kcta:hover{background:var(--accent-strong)}
   /* other rooms: a compact list so the section stays short and Share Your Chaos stays visible */
   .talks-min{display:grid;grid-template-columns:1fr 1fr;gap:8px 32px}
   @media(max-width:680px){.talks-min{grid-template-columns:1fr}}
@@ -288,16 +364,18 @@
   .prin .pn{font-family:'Fraunces',serif;font-style:italic;font-weight:600;color:var(--accent);font-size:1.1rem;padding-top:2px}
   .prin h4{font-family:'Fraunces',serif;font-weight:600;font-size:1.18rem;letter-spacing:-.01em;margin-bottom:6px;color:var(--ink)}
   .prin p{color:var(--dim);font-size:.96rem;line-height:1.65;max-width:56ch}
-  .log-card{border:1px solid var(--line-soft);background:var(--card);border-radius:16px;padding:28px;box-shadow:0 10px 30px rgba(35,38,43,.06)}
+  .log-card{border:1px solid var(--line-soft);background:var(--card);border-radius:var(--radius-lg);padding:28px;box-shadow:var(--shadow-card)}
   .log-card .lhead{display:flex;justify-content:space-between;font-family:'JetBrains Mono',monospace;font-size:10.5px;color:var(--faint);letter-spacing:.08em;margin-bottom:8px;text-transform:uppercase}
   .log-card .lsub{font-size:.94rem;color:var(--dim);line-height:1.6;margin-bottom:20px}
   .scale{display:flex;gap:8px}
-  .scale button{flex:1;font-family:'JetBrains Mono',monospace;font-size:14px;padding:14px 0;min-height:48px;background:transparent;border:1px solid var(--line);border-radius:10px;color:var(--dim);cursor:pointer;transition:.2s}
+  .scale button{flex:1;font-family:'JetBrains Mono',monospace;font-size:14px;padding:14px 0;min-height:48px;background:transparent;border:1px solid var(--line);border-radius:var(--radius-md);color:var(--dim);cursor:pointer;transition:.2s}
   .scale button:hover{border-color:var(--dim);color:var(--ink)}
-  .scale button.sel{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:600}
+  .scale button.sel{background:var(--accent);border-color:var(--accent);color:var(--on-accent);font-weight:600}
   .scale-cap{display:flex;justify-content:space-between;font-size:11.5px;color:var(--faint);margin-top:10px}
   .spark{display:flex;align-items:flex-end;gap:4px;height:54px;margin-top:22px}
   .spark i{flex:1;background:var(--line);transition:height .5s,background .3s;border-radius:2px}
+  .spark i.hi{background:var(--accent)}
+  .spark i.mid{background:color-mix(in srgb,var(--accent) var(--spark-mid),transparent)}
 
   /* ---------- about ---------- */
   .about-copy{max-width:66ch}
@@ -305,7 +383,7 @@
   .about-copy p b{color:var(--ink);font-weight:600}
   .about-copy p+p{margin-top:14px}
   .about-copy .in-link{color:var(--accent);font-weight:600}
-  .about-copy .in-link:hover{color:var(--accent-ink)}
+  .about-copy .in-link:hover{color:var(--accent-strong)}
   /* the crossed-out cliché: the joke as a graphic. knobs: strike angle, thickness, vertical position */
   .strike-wrap{margin-bottom:36px}
   .strike-line{font-family:'Fraunces',serif;font-style:italic;font-weight:600;font-size:clamp(1.5rem,3.6vw,2.4rem);
@@ -318,11 +396,11 @@
   /* about grid + fun goat facts card. knobs: FACTS array in the script, card min-height via .gf-fact */
   .about-grid{display:grid;grid-template-columns:1.1fr .9fr;gap:56px;align-items:start}
   @media(max-width:860px){.about-grid{grid-template-columns:1fr;gap:36px}}
-  .goat-card{background:var(--card);border:1px solid var(--line-soft);border-radius:16px;padding:26px 26px 24px;box-shadow:0 10px 30px rgba(35,38,43,.06)}
+  .goat-card{background:var(--card);border:1px solid var(--line-soft);border-radius:var(--radius-lg);padding:26px 26px 24px;box-shadow:var(--shadow-card)}
   .gf-head{display:flex;justify-content:space-between;font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:.14em;color:var(--faint);text-transform:uppercase;margin-bottom:14px}
   .gf-fact{font-family:'Newsreader',serif;font-size:1.12rem;line-height:1.6;color:var(--ink);min-height:5.2em}
   .gf-btn{margin-top:14px;font-family:'Archivo',sans-serif;font-size:13.5px;font-weight:600;color:var(--dim);background:transparent;
-    border:1px solid var(--line);border-radius:99px;padding:10px 18px;min-height:44px;cursor:pointer;transition:.25s}
+    border:1px solid var(--line);border-radius:var(--radius-pill);padding:10px 18px;min-height:44px;cursor:pointer;transition:.25s}
   .gf-btn:hover{color:var(--accent);border-color:var(--accent)}
 
   /* ---------- connect ---------- */
@@ -335,7 +413,7 @@
   footer{border-top:1px solid var(--line-soft);padding:34px 28px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px;
     font-size:12.5px;color:var(--faint)}
   footer .accent{color:var(--accent)}
-  footer .goat-ft{width:13px;height:13px;vertical-align:-2px;color:var(--faint);opacity:.55;cursor:default;transition:opacity .3s,color .3s}
+  footer .goat-ft{width:13px;height:13px;vertical-align:-2px;color:var(--trace);opacity:.55;cursor:default;transition:opacity .3s,color .3s}
   footer .goat-ft:hover{opacity:1;color:var(--accent)}
   @media(max-width:600px){footer{padding:28px 20px;flex-direction:column;gap:8px}}
 </style>
@@ -874,8 +952,8 @@ document.querySelectorAll('[data-sub]').forEach(form=>{
     hist.forEach(v=>{
       const bar=document.createElement('i');
       bar.style.height=Math.max(8,((v+2)/4)*100)+'%';
-      if(v>=2)bar.style.background='var(--accent)';
-      else if(v>=1)bar.style.background='rgba(47,109,99,.45)';
+      if(v>=2)bar.className='hi';
+      else if(v>=1)bar.className='mid';
       spark.appendChild(bar);
     });
   }
