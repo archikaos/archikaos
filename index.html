@@ -175,14 +175,24 @@
      wordmark plus its left clear space always fits the viewport. --wm-clear is the clear space (the H width),
      used above (eyebrow), below (whisper) and as the left inset from the viewport edge.
      --wm-origin is the pivot each KAOS letter tumbles around. --gf-mask-x/--gf-mask-y centre the
-     gridfield's fade on the wordmark */
+     gridfield's fade on the wordmark, --gf-mask-core/--gf-mask-edge are where that fade starts and ends.
+     gridfield body-text knobs (the second mask layer, which fades the grid out behind .hero-sub):
+     --gf-sub-reach scales the fade's ellipse against the paragraph's half-size, --gf-sub-floor is how
+     much grid survives directly behind the text (0 none, 1 untouched), --gf-sub-core is how far out
+     the floor holds before the grid returns. the script measures the paragraph into --gf-sub-x/y/hw/hh,
+     the percentages here are only the fallback until it does */
   .hero{--ak-wordmark-h:clamp(28px,calc((100vw - 28px)/9.2),88px);--wm-clear:calc(var(--ak-wordmark-h)*.82);
-    --wm-origin:50% 68%;--gf-mask-x:38%;--gf-mask-y:43%}
+    --wm-origin:50% 68%;--gf-mask-x:38%;--gf-mask-y:43%;--gf-mask-core:25%;--gf-mask-edge:88%;
+    --gf-sub-reach:1.6;--gf-sub-floor:0;--gf-sub-core:55%}
   .hero .wrap{position:relative;z-index:1;padding-left:max(var(--space-5),calc(var(--wm-clear) - max(0px,(100vw - var(--maxw))/2)))}
   @media(max-width:600px){.hero .wrap{padding-left:max(var(--space-4),var(--wm-clear))}}
   #gridfield{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;
-    -webkit-mask-image:radial-gradient(ellipse 80% 95% at var(--gf-mask-x) var(--gf-mask-y),#000 25%,transparent 88%);
-    mask-image:radial-gradient(ellipse 80% 95% at var(--gf-mask-x) var(--gf-mask-y),#000 25%,transparent 88%)}
+    --gf-sub-x:35%;--gf-sub-y:62%;--gf-sub-hw:20%;--gf-sub-hh:13%;
+    --gf-wm-layer:radial-gradient(ellipse 80% 95% at var(--gf-mask-x) var(--gf-mask-y),#000 var(--gf-mask-core),transparent var(--gf-mask-edge));
+    --gf-sub-layer:radial-gradient(calc(var(--gf-sub-hw)*var(--gf-sub-reach)) calc(var(--gf-sub-hh)*var(--gf-sub-reach)) at var(--gf-sub-x) var(--gf-sub-y),
+      rgba(0,0,0,var(--gf-sub-floor)) var(--gf-sub-core),#000 100%);
+    -webkit-mask-image:var(--gf-wm-layer),var(--gf-sub-layer);-webkit-mask-composite:source-in;
+    mask-image:var(--gf-wm-layer),var(--gf-sub-layer);mask-composite:intersect}
   .eyebrow{font-family:var(--font-mono);font-size:12px;font-weight:500;letter-spacing:var(--label-ls);text-transform:uppercase;color:var(--faint);margin-bottom:var(--space-3)}
   .hero .eyebrow{margin-bottom:var(--wm-clear)}
   .eyebrow b{color:var(--accent);font-weight:500}
@@ -1063,7 +1073,14 @@ document.querySelectorAll('[data-sub]').forEach(form=>{
    Knobs: CELL grid · AMBIENT restlessness · SLIP shear px · RADIUS calm reach ·
    HEAL/CREEP soothe+relapse · GRACE idle grace s · RAMP escalation s ·
    GAIN max escalation · FALL_DROP how far a letter drops, in letter heights ·
-   FALL_SHIFT its sideways drift px · TILT/TILT_STEP/TILT_JITTER its tumble in degrees */
+   FALL_SHIFT its sideways drift px · TILT/TILT_STEP/TILT_JITTER its tumble in degrees ·
+   SLIP_MAX hard cap on any node's shear px (Infinity keeps today's quake; the standard asks 15) ·
+   FALL_RATE/LIFT_RATE how fast a letter eases toward fallen or home, per frame ·
+   GRID_FADE how much of the line token the moving grid shows (STILL_FADE for the reduced-motion grid) ·
+   NODE_FADE resting node strength in trace · NODE_HOT strained node strength in accent ·
+   SEAM_HOT ceiling on the teal ink along strained lines.
+   Colors come from the tokens (--line, --trace, --accent), read once per build, so the
+   grid follows the theme. The defaults reproduce the hand-tuned quiet of the original literals. */
 (function(){
   const cv=document.getElementById('gridfield'); if(!cv)return;
   const hero=cv.parentElement, ctx=cv.getContext('2d');
@@ -1074,8 +1091,27 @@ document.querySelectorAll('[data-sub]').forEach(form=>{
   const CELL=60, AMBIENT=.6, SLIP=15, RADIUS=180, HEAL=.06, CREEP=.012;
   const GRACE=3, RAMP=38, GAIN=2.5;
   const FALL_DROP=.6, FALL_SHIFT=6, TILT=7, TILT_STEP=2, TILT_JITTER=2;
+  const SLIP_MAX=Infinity, FALL_RATE=.07, LIFT_RATE=.07;
+  const GRID_FADE=.05/.13, STILL_FADE=.055/.13, NODE_FADE=.27, NODE_HOT=.22, SEAM_HOT=.14;
+  let LINE='rgba(35,38,43,.13)', TRACE='#958d7f', ACCENT='#2f6d63';
   let W,H,cols,rows,pts=[],fault={x:0,y:0,cos:1,sin:0,len:280,sigma:85};
   let ent=0, lastActive=performance.now(), sleeping=false, released=false;
+
+  /* the second mask layer: measure .hero-sub against the hero (offsets, so a reveal transform
+     never skews it) and hand the box to the #gridfield mask knobs */
+  const sub=hero.querySelector('.hero-sub');
+  function placeSubMask(){
+    if(!sub)return;
+    let x=0,y=0,el=sub;
+    while(el&&el!==hero){x+=el.offsetLeft;y+=el.offsetTop;el=el.offsetParent}
+    const w=sub.offsetWidth,h=sub.offsetHeight;
+    cv.style.setProperty('--gf-sub-x',(x+w/2).toFixed(1)+'px');cv.style.setProperty('--gf-sub-y',(y+h/2).toFixed(1)+'px');
+    cv.style.setProperty('--gf-sub-hw',(w/2).toFixed(1)+'px');cv.style.setProperty('--gf-sub-hh',(h/2).toFixed(1)+'px');
+  }
+  function readTokens(){
+    const cs=getComputedStyle(document.documentElement), tk=n=>cs.getPropertyValue(n).trim();
+    LINE=tk('--line')||LINE; TRACE=tk('--trace')||TRACE; ACCENT=tk('--accent')||ACCENT;
+  }
 
   function showCalm(){whisper.classList.add('show')}
   function hideCalm(){whisper.classList.remove('show')}
@@ -1094,6 +1130,7 @@ document.querySelectorAll('[data-sub]').forEach(form=>{
     const ang=-.18; fault.cos=Math.cos(ang); fault.sin=Math.sin(ang);
     fault.len=Math.max(220,kr.width*.85); fault.sigma=Math.max(70,kr.height*.65);
     fault.kh=kr.height; /* wordmark height (the svg box), sets the depth of the cliff fall */
+    readTokens(); placeSubMask();
     if(reduced)drawStill();
   }
   function faultAt(x,y){
@@ -1105,17 +1142,19 @@ document.querySelectorAll('[data-sub]').forEach(form=>{
   }
   function drawStill(){
     ctx.clearRect(0,0,W,H);
-    ctx.strokeStyle='rgba(35,38,43,.055)';ctx.lineWidth=1;
+    ctx.strokeStyle=LINE;ctx.lineWidth=1;ctx.globalAlpha=STILL_FADE;
     for(let c=0;c<cols;c++){ctx.beginPath();ctx.moveTo(c*CELL,0);ctx.lineTo(c*CELL,H);ctx.stroke()}
     for(let r=0;r<rows;r++){ctx.beginPath();ctx.moveTo(0,r*CELL);ctx.lineTo(W,r*CELL);ctx.stroke()}
-    ctx.fillStyle='rgba(35,38,43,.13)';
+    ctx.fillStyle=TRACE;ctx.globalAlpha=NODE_FADE;
     ctx.beginPath();
     for(let r=0;r<rows;r++)for(let c=0;c<cols;c++){ctx.moveTo(c*CELL+1.4,r*CELL);ctx.arc(c*CELL,r*CELL,1.4,0,6.2832)}
     ctx.fill();
+    ctx.globalAlpha=1;
   }
 
   addEventListener('resize',build);
   build();
+  if(document.fonts)document.fonts.ready.then(placeSubMask); /* the paragraph reflows once the faces land */
 
   if(reduced){ /* still grid: a tap still earns the whisper */
     mark.addEventListener('click',()=>{showCalm();setTimeout(hideCalm,4500)});
@@ -1163,13 +1202,13 @@ document.querySelectorAll('[data-sub]').forEach(form=>{
       const tg=AMBIENT*(1-field);
       p.agit+=(tg-p.agit)*(tg<p.agit?HEAL:CREEP);
       const breathe=.72+.28*Math.sin(t*p.f*6.28+p.ph);
-      const amp=SLIP*f.g*(p.agit*breathe+settle*1.4)*(1+ent*GAIN);
+      const amp=Math.min(SLIP_MAX,SLIP*f.g*(p.agit*breathe+settle*1.4)*(1+ent*GAIN));
       p.dx=f.side*amp*fault.cos; p.dy=f.side*amp*fault.sin;
       p.side=f.side; p.s=f.g*p.agit*(1+ent*.8);
       strain+=p.agit*f.g; weight+=f.g;
     }
     ctx.clearRect(0,0,W,H);
-    ctx.lineWidth=1;ctx.strokeStyle='rgba(35,38,43,.05)';
+    ctx.lineWidth=1;ctx.strokeStyle=LINE;ctx.globalAlpha=GRID_FADE;
     const broken=[];
     function isBroken(p,q,rnd){return ent>.05&&rnd<ent*Math.max(p.s,q.s)*2.2}
     ctx.beginPath();
@@ -1200,23 +1239,25 @@ document.querySelectorAll('[data-sub]').forEach(form=>{
     }
     ctx.stroke();
     /* strained, unbroken segments carry a faint teal ink that drains as they heal */
+    ctx.strokeStyle=ACCENT;
     for(let r=0;r<rows;r++)for(let c=0;c<cols;c++){
       const p=pts[r*cols+c]; if(p.s<.06)continue;
-      ctx.strokeStyle='rgba(47,109,99,'+Math.min(.14,p.s*.3).toFixed(3)+')';
+      ctx.globalAlpha=+Math.min(SEAM_HOT,p.s*.3).toFixed(3);
       if(c<cols-1){const q=pts[r*cols+c+1];
         if(!isBroken(p,q,p.r1)){ctx.beginPath();ctx.moveTo(p.x+p.dx,p.y+p.dy);ctx.lineTo(q.x+q.dx,q.y+q.dy);ctx.stroke()}}
       if(r<rows-1){const q=pts[(r+1)*cols+c];
         if(!isBroken(p,q,p.r2)){ctx.beginPath();ctx.moveTo(p.x+p.dx,p.y+p.dy);ctx.lineTo(q.x+q.dx,q.y+q.dy);ctx.stroke()}}
     }
     /* solid dots pin the intersections; strained ones take the teal ink */
-    ctx.fillStyle='rgba(35,38,43,.13)';
+    ctx.fillStyle=TRACE;ctx.globalAlpha=NODE_FADE;
     ctx.beginPath();
     for(const p of pts){const x=p.x+p.dx,y=p.y+p.dy;ctx.moveTo(x+1.4,y);ctx.arc(x,y,1.4,0,6.2832)}
     ctx.fill();
-    ctx.fillStyle='rgba(47,109,99,.22)';
+    ctx.fillStyle=ACCENT;ctx.globalAlpha=NODE_HOT;
     ctx.beginPath();
     for(const p of pts){if(p.s<.06)continue;const x=p.x+p.dx,y=p.y+p.dy;ctx.moveTo(x+1.7,y);ctx.arc(x,y,1.7,0,6.2832)}
     ctx.fill();
+    ctx.globalAlpha=1;
     /* the avalanche: the letters cascade over the edge in reverse. S tips ~0.6s into
        stillness, O and A follow, and K begins its fall just as S reaches rest.
        FDELAY is per-letter idle onset [K,A,O,S]; each falls over FDUR seconds.
@@ -1228,7 +1269,7 @@ document.querySelectorAll('[data-sub]').forEach(form=>{
       const et=released?1:Math.min(1,Math.max(0,(ent-FSTART[i])/FSPAN));
       const it=released?1:Math.min(1,Math.max(0,(idle-FDELAY[i])/FDUR));
       const tf=Math.max(et,it);
-      fallS[i]+=(tf-fallS[i])*(tf<fallS[i] ? .07 : .07); /* fall and lift both quick */
+      fallS[i]+=(tf-fallS[i])*(tf<fallS[i] ? LIFT_RATE : FALL_RATE); /* fall and lift both quick */
       const fl=fallS[i];
       if(fl<.004){kl[i].style.transform='';kl[i].style.opacity=''}
       else{
