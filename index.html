@@ -8,7 +8,7 @@
 <meta property="og:title" content="ARCHIKAOS | Jordan Billingsley">
 <meta property="og:description" content="Calm responses to chaos. Sharing thoughts, no ads.">
 <meta property="og:type" content="website">
-<meta property="og:image" content="https://archikaos.com/assets/og-card.png">
+<meta property="og:image" content="https://archikaos.com/assets/og-card.png?v=2">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
@@ -114,14 +114,6 @@
     --t-color:.25s;
     --btn-h:48px;
     --target-h:44px;
-  }
-  /* transitional aliases: assets/essay.css (the overlay card) still reads the old names.
-     remove these once essay.css moves to --ground, --ground-lift and --accent-strong.
-     declared on every themed element so they follow the theme */
-  :root,[data-theme]{
-    --paper:var(--ground);
-    --paper-lift:var(--ground-lift);
-    --accent-ink:var(--accent-strong);
   }
   *{box-sizing:border-box;margin:0;padding:0}
   html{scroll-behavior:smooth}
@@ -822,7 +814,7 @@
      progressive enhancement: TOC links fetch the real essay page and show its
      reader card over the homepage, updating the URL. Direct visits and crawlers
      get the standalone page at /essays/<slug>/. -->
-<div class="modal" id="reader" role="dialog" aria-modal="true" aria-label="Essay reader">
+<div class="modal" id="reader" data-theme="night" role="dialog" aria-modal="true" aria-label="Essay reader">
   <div id="minner"></div>
 </div>
 
@@ -850,8 +842,8 @@
 </div>
 <!-- fixed chrome lives OUTSIDE the modal: backdrop-filter on .modal would otherwise
      capture position:fixed descendants and let them scroll away with the content -->
-<div class="m-prog ovl" id="oprog"></div>
-<button class="m-close ovl" id="oclose">Close ✕</button>
+<div class="m-prog ovl" id="oprog" data-theme="night"></div>
+<button class="m-close ovl" id="oclose" data-theme="night">Close ✕</button>
 
 <script>
 /* ================= CONFIG: everything you need to wire lives here ================= */

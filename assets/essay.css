@@ -34,10 +34,6 @@
   --font-reading:Newsreader,Georgia,'Times New Roman',serif;
   --font-ui:Archivo,system-ui,'Segoe UI',Arial,sans-serif;
   --font-mono:'JetBrains Mono',Consolas,Menlo,monospace;
-  /* transitional aliases for the retired names, until index.html stops using them */
-  --paper:var(--ground);
-  --paper-lift:var(--ground-lift);
-  --accent-ink:var(--accent-strong);
 }
 
 /* day mirror for the fixed chrome. Below 640px the card goes full-bleed, so the brand, the close pill
