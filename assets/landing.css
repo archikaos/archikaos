@@ -1,0 +1,73 @@
+/* ARCHIKAOS landing pages (404, subscribed, confirmed, goatherd).
+   Loads after brand/tokens.css and brand/components.css, which own every color, face and the .ak-btn and .ak-strike components.
+   No front matter, so Jekyll copies it verbatim and file:// review keeps working. */
+:root{
+  /* knobs: the goat, Jordan's personal mark on the utility pages */
+  --goat-w:40px;
+  --goat-h:39px;
+  --goat-opacity:.75;
+  /* knobs: the 404 ridge. stroke can drop to var(--line) for the standard's quieter grid line */
+  --ridge-stroke:var(--trace);
+  --ridge-stroke-w:1.5px;
+  /* knob: the one arrival, rising 12px */
+  --rise-dur:.6s;
+  /* the goat silhouette, inlined once as a data URI (mask-image fails over file:// otherwise) */
+  --goat-mask:url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAAA/CAYAAABQHc7KAAAFEUlEQVR42t3baYxdYxgH8F/HtLS22moptVTQqhqMNXYqsS+JRIggDUFIrAk+8BEfCL6IJfYi9tDgA9pKldZeWqWltTXTVmta1al2pteH80wc173n3rm3Y+65/+TNXc55T87zvM/77C/VYxsM0mTYpMr7zsUpmB6/d8JROB5t6MYyTYqzMROn4hjci9n4Fo/iAuzcrMSfiQ58glfwJwp4FuP6IEG5xPn4LQjuic8CHsSwZiZ8ECZieYroXiY8iq00OSais4j4Qii6G7FZMxN/GX4vQXzvWI83Mb4Zxf5yrMkgPj0W4KJm8QsG41qsrpL43rEGt8b8XKO9gthnjXW4Lu+e4PbxfQX2qWH+weEnLMq7JEyoUQoKeAvD80h0S+r7mDqec1K4yrlmwKF1KtLz0ZpX8d8BX9SxBQoRM+ySN8J7V2x8DQqwGDviCvwYinV4mNZvIprsCEY1JAMmYOhGeN4dJf7rwdf4CDMwN5i0MszogHuAO+DliPX7Gz1YEmM+vouIc2WMVeFglTK3g0NnrcbPWBrxSd0MaMNkjBzgxfgrJGJdGWXdO9YFozrwGT7HwmBqV2Sm/ujLFmjBkAbYjpvGqAbbYU8cmZKs34OJnfgUz2NaGYn6l2j9ga2xVzCiJ5gyKGfmfFjkKkbgQEke8yD8ip8qPWBoWIITcQkWF5m4zhC9Qg7HYlxV5PNkoi32UTrquz2UViGnoxMXVsuAc0KZ9E6eLkmDP5NjBhTC/I7KcoV7MTaljDaEMunA1EZ0ZPqAMTijGpd4Voprc1Lu7e5FWyOP47VKErAf9k/9fjyUiPDeJuVcCsZXMrUnY20QOS/sbRojI/GRVwlYEea+rATMDmVBUgNYXnR9WTU2tYGxBQ7IYsBS3I+PJaWwYnSHXpDjBHB7NU7Rvhl1v0uKSmV5G1NDEsqWx7tTZbFy8cO52DynUrBrRKAz1VjdXY/TGyB6rCduaA9l/1UtDFgnSYW351gXDMMJWN1Sw+RufC//2Aw3tNQ4uUtzYKuWOpIXzYD3W2q0peNySvBKPIwp8fvD1hq9qbE5JL4bt+ChCItfxJZqLKjenUMH6Lmi3OeYyIDVHFvPyxHxn4R3a2O30C3JAfFzJE2d/YKTJLn5el/yHTwhye9v2IjEz6ikr+ptdFyIV6NaM1KSXq/FsryEa/BUKiSfJWnMHFXDe67CI7j6/2zc2CUixUmRQe7LSj5ZptdoKB6oQZpOG8gu1lbsjevxS5Uv/QG2LfO8o8N+V/OcaZIMdsPgUHxZxYv/ktGhclgkaio9YwmOqKdDpD/wMa6MhGqlELs7w/GqpnT/mKQEr1Ebr1fITleXa8A+K5iTtfpfYHS9PUL9iZck5ww2lLk+V/kq7vAKCm29pIP9+0ZmQAH34f0y15dkzK2UeZoRbq5GZoDwFe6JFesL9sq4tjYka1UeGADvhclT4kBWOfwQ4l1qi7yL1/MWlt5UQom9kHEOYQj2wMX+W5ucXWeD54DgkBKELAjnKQt7S7o9ipn3Rj0dbi0DwID5+Krovz0kWdosHO6fxm6pDPXbjdBu11fcWWIlJ2fkGrcIX6H4DNNdA7SIdeOM1BG8dBvLIcqfY+oquv/pdIkrb2gr4xneVuLeY0uU5KdgN/LdqLC8BAOmp8LiwTivBPGLMiSlNS+HOSdI+hOLGdAViZFLwzQWi/1ySWG2FEaHR3hcHhhwcw0l9r8k5xZLYYSkn6Ggjwc3/gbtupVJL+2T0AAAAABJRU5ErkJggg==);
+}
+:where(*){box-sizing:border-box;margin:0;padding:0}
+body{background:var(--ground);color:var(--body);
+  font-family:var(--font-ui);line-height:1.65;-webkit-font-smoothing:antialiased;
+  min-height:100vh;display:flex;align-items:center;justify-content:center;padding:var(--space-5)}
+main{width:100%;max-width:34rem;text-align:left;animation:rise var(--rise-dur) ease both}
+@keyframes rise{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){main{animation:none}}
+
+.goat{display:inline-block;width:var(--goat-w);height:var(--goat-h);background:var(--ink);opacity:var(--goat-opacity);
+  -webkit-mask-image:var(--goat-mask);mask-image:var(--goat-mask);
+  -webkit-mask-repeat:no-repeat;mask-repeat:no-repeat;
+  -webkit-mask-position:center;mask-position:center;
+  -webkit-mask-size:contain;mask-size:contain}
+
+.eyebrow{margin-top:22px;font-family:var(--font-mono);font-weight:500;letter-spacing:.14em;
+  text-transform:uppercase;font-size:12px;line-height:1.5;color:var(--accent)}
+h1{margin-top:var(--space-3);font:700 clamp(30px,6vw,42px)/1.12 var(--font-display);
+  letter-spacing:-.005em;word-spacing:-.14em;color:var(--ink)}
+p{margin-top:18px;font-size:16px}
+.note{margin-top:var(--space-3);font-size:13px;line-height:1.6;color:var(--faint)}
+
+/* text links: the accent with a visible underline, so color is never the only signal */
+main a:not(.ak-btn){color:var(--accent);text-decoration:underline;text-decoration-thickness:1px;
+  text-underline-offset:.2em;transition:color .25s}
+main a:not(.ak-btn):hover{color:var(--accent-strong)}
+main a:not(.ak-btn):focus-visible{outline:3px solid var(--accent);outline-offset:3px;border-radius:2px}
+
+/* the way back: one row of ghost buttons */
+.actions{display:flex;flex-wrap:wrap;gap:var(--space-3);margin-top:30px}
+
+/* 404: the mountain, a single strained gridline for the goat to stand on.
+   knobs: ridge width and tilt live in the SVG path, goat size and opacity below */
+.ridge{position:relative;width:220px;height:64px}
+.ridge svg{position:absolute;inset:0;width:100%;height:100%}
+.ridge .ridge-line{fill:none;stroke:var(--ridge-stroke);stroke-width:var(--ridge-stroke-w)}
+.ridge .node{fill:var(--trace)}
+.ridge .node.strained{fill:var(--accent)}
+.ridge .goat{--goat-w:38px;--goat-h:37px;--goat-opacity:.8;
+  position:absolute;left:50%;top:14px;transform:translateX(-50%) scaleX(-1)}
+.ridge + .eyebrow{margin-top:20px}
+
+/* goatherd: the crossed-out cliche sits above the better word (.ak-strike draws the line) */
+.h1-real{display:block;margin-top:6px}
+.goatherd main{max-width:36rem}
+/* the register: a climbing logbook */
+.register{margin-top:34px;max-width:30rem;list-style:none}
+.register li{display:flex;flex-wrap:wrap;gap:6px var(--space-3);align-items:baseline;
+  padding:var(--space-3) var(--space-1);border-top:1px solid var(--line);font-size:15.5px;color:var(--body)}
+.register li:last-child{border-bottom:1px solid var(--line)}
+.register .who{font-weight:600;color:var(--ink)}
+.register .who a{color:inherit;text-decoration-color:var(--accent)}
+.register .who a:hover{color:var(--accent-strong)}
+.register .date{font-family:var(--font-mono);font-size:12px;letter-spacing:.06em;color:var(--faint);white-space:nowrap}
+/* unfound goats: dimmer, waiting */
+.register li.open{color:var(--faint);font-style:italic}
+.register li.open .who{color:var(--faint);font-weight:500}
+.goatherd .note{margin-top:26px;max-width:32rem}
